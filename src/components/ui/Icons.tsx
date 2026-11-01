@@ -82,6 +82,13 @@ export const HeartIcon = ({ className = 'h-5 w-5', filled = false }: ToggleIconP
   </svg>
 )
 
+/** The YouTube play badge — for channel links. */
+export const YouTubeIcon = ({ className = 'h-5 w-5' }: IconProps) => (
+  <svg className={`${base} ${className}`} viewBox="0 0 24 24" fill="currentColor">
+    <path d="M21.6 7.2a2.5 2.5 0 00-1.76-1.77C18.25 5 12 5 12 5s-6.25 0-7.84.43A2.5 2.5 0 002.4 7.2 26 26 0 002 12a26 26 0 00.4 4.8 2.5 2.5 0 001.76 1.77C5.75 19 12 19 12 19s6.25 0 7.84-.43a2.5 2.5 0 001.76-1.77A26 26 0 0022 12a26 26 0 00-.4-4.8zM10 15.1V8.9l5.2 3.1-5.2 3.1z" />
+  </svg>
+)
+
 /** A bank building — for the bank-transfer card. */
 export const BankIcon = ({ className = 'h-5 w-5' }: IconProps) => (
   <svg className={`${base} ${className}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">

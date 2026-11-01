@@ -11,6 +11,10 @@ interface ImportMetaEnv {
   readonly VITE_FB_SENDER_ID: string
   readonly VITE_FB_APP_ID: string
   readonly VITE_FB_MEASUREMENT_ID?: string
+  /** YouTube Data API v3 browser key — MUST be HTTP-referrer restricted (it ships in the bundle). */
+  readonly VITE_YOUTUBE_API_KEY?: string
+  readonly VITE_YOUTUBE_CHANNEL_ID?: string
+  readonly VITE_YOUTUBE_HANDLE?: string
 }
 
 interface ImportMeta {

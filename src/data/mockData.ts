@@ -24,6 +24,7 @@ import type {
   Shiur,
   HeroImage,
   ScheduleItem,
+  YouTubeSync,
   Zmanim,
 } from '../types/models'
 
@@ -61,6 +62,165 @@ export const institutionInfo = {
   // Nedarim Plus mosad id (used by the donation form / service)
   nedarimMosadId: '7004283',
 } satisfies InstitutionInfo
+
+/**
+ * YouTube mirror seed — the `youtube` singleton.
+ *
+ * Real videos from the rav's channel so local mode (which never calls the
+ * YouTube API) shows the section exactly as production does. Production
+ * replaces all of this the first time a gabbai presses "סנכרן מיוטיוב עכשיו".
+ */
+export const youtubeSyncData = {
+  channelId: 'UCcOm8ZYWASRpKZwNvH460mw',
+  handle: '@הרבאיתןאברהםשליטא',
+  syncedAt: '2026-10-30T09:00:00.000Z',
+  // Playlist names on the channel describe format as much as topic, so the two
+  // format ones are mapped to '' (hidden from the tabs) and the rest to the
+  // topics the site already uses. Editable per playlist in /admin/youtube.
+  playlists: [
+    { id: 'PL_full', title: 'שעורים מלאים', category: '' },
+    { id: 'PL_short', title: 'שיעורים קצרים', category: '' },
+    { id: 'PL_couples', title: 'זוגיות נכונה!', category: 'זוגיות וחינוך' },
+    { id: 'PL_faith', title: 'אמונה יומית', category: 'אמונה יומית' },
+  ],
+  videos: [
+  {
+    id: 'LvYgfYy9LP8',
+    title: 'אל תירדם ברגע החשוב',
+    publishedAt: '2026-10-30T09:25:34+00:00',
+    thumbnail: 'https://img.youtube.com/vi/LvYgfYy9LP8/hqdefault.jpg',
+    durationSeconds: 42,
+    format: 'short',
+    playlistIds: ['PL_short'],
+  },
+  {
+    id: 'X-bq7GzGpco',
+    title: 'דווקא אותו תשבח יותר',
+    publishedAt: '2026-10-30T09:24:36+00:00',
+    thumbnail: 'https://img.youtube.com/vi/X-bq7GzGpco/hqdefault.jpg',
+    durationSeconds: 49,
+    format: 'short',
+    playlistIds: ['PL_short'],
+  },
+  {
+    id: 'K9W6D07BYpU',
+    title: 'ספר תהילים שספוג בדמעות',
+    publishedAt: '2026-10-30T09:23:35+00:00',
+    thumbnail: 'https://img.youtube.com/vi/K9W6D07BYpU/hqdefault.jpg',
+    durationSeconds: 56,
+    format: 'short',
+    playlistIds: ['PL_short'],
+  },
+  {
+    id: 'GicJ7PK2PKI',
+    title: 'שלוש מילים לפני כל מצווה',
+    publishedAt: '2026-10-30T09:22:39+00:00',
+    thumbnail: 'https://img.youtube.com/vi/GicJ7PK2PKI/hqdefault.jpg',
+    durationSeconds: 63,
+    format: 'short',
+    playlistIds: ['PL_short'],
+  },
+  {
+    id: '0Vuf9ggjuj0',
+    title: 'מעלת ״בשם כל ישראל״ | שיעור מוסר | הרב איתן אברהם',
+    publishedAt: '2026-10-30T09:19:11+00:00',
+    thumbnail: 'https://img.youtube.com/vi/0Vuf9ggjuj0/hqdefault.jpg',
+    durationSeconds: 1748,
+    format: 'full',
+    playlistIds: ['PL_full'],
+  },
+  {
+    id: 'LGMeLlItdLM',
+    title: 'פרשת וירא: מה היה הקושי המיוחד בניסיון העקדה?',
+    publishedAt: '2026-10-29T17:47:38+00:00',
+    thumbnail: 'https://img.youtube.com/vi/LGMeLlItdLM/hqdefault.jpg',
+    durationSeconds: 52,
+    format: 'short',
+    playlistIds: ['PL_short'],
+  },
+  {
+    id: 'wd8sA3kM3qg',
+    title: 'האור בבית מתחיל במילים שלך',
+    publishedAt: '2026-10-29T13:45:43+00:00',
+    thumbnail: 'https://img.youtube.com/vi/wd8sA3kM3qg/hqdefault.jpg',
+    durationSeconds: 59,
+    format: 'short',
+    playlistIds: ['PL_short'],
+  },
+  {
+    id: 'VUcugzI_rdI',
+    title: 'לא חייבים לענות לכל אחד',
+    publishedAt: '2026-10-29T13:43:14+00:00',
+    thumbnail: 'https://img.youtube.com/vi/VUcugzI_rdI/hqdefault.jpg',
+    durationSeconds: 66,
+    format: 'short',
+    playlistIds: ['PL_short'],
+  },
+  {
+    id: '7lIn3NaesWs',
+    title: 'אתה לא יודע מה עובר עליו',
+    publishedAt: '2026-10-29T13:41:50+00:00',
+    thumbnail: 'https://img.youtube.com/vi/7lIn3NaesWs/hqdefault.jpg',
+    durationSeconds: 48,
+    format: 'short',
+    playlistIds: ['PL_short'],
+  },
+  {
+    id: 'exHtXMkfTQc',
+    title: 'הכל השתבש? זה המבחן שלך',
+    publishedAt: '2026-10-29T13:40:28+00:00',
+    thumbnail: 'https://img.youtube.com/vi/exHtXMkfTQc/hqdefault.jpg',
+    durationSeconds: 55,
+    format: 'short',
+    playlistIds: ['PL_short'],
+  },
+  {
+    id: 'ywFFbRijgI0',
+    title: 'חלה על סיר בשרי מותרת עם חלב ? | השיעור המרכזי | הרב איתן אברהם שליט״א',
+    publishedAt: '2026-10-29T12:27:21+00:00',
+    thumbnail: 'https://img.youtube.com/vi/ywFFbRijgI0/hqdefault.jpg',
+    durationSeconds: 2570,
+    format: 'full',
+    playlistIds: ['PL_full'],
+  },
+  {
+    id: 'MAD950_iTEw',
+    title: 'רק עושה סדר נחשב בורר ? | שיעור הלכה | הרב איתן אברהם שליט״א',
+    publishedAt: '2026-10-29T12:24:39+00:00',
+    thumbnail: 'https://img.youtube.com/vi/MAD950_iTEw/hqdefault.jpg',
+    durationSeconds: 2707,
+    format: 'full',
+    playlistIds: ['PL_full'],
+  },
+  {
+    id: '5kkOq-Yg5os',
+    title: 'אברהם נתנסה אבל מה איתך ? | שיעור מוסר | הרב איתן אברהם שליט״א',
+    publishedAt: '2026-10-29T12:18:59+00:00',
+    thumbnail: 'https://img.youtube.com/vi/5kkOq-Yg5os/hqdefault.jpg',
+    durationSeconds: 2844,
+    format: 'full',
+    playlistIds: ['PL_full', 'PL_couples'],
+  },
+  {
+    id: '_6PmfDhsn74',
+    title: 'אברהם נתנסה אבל מה איתך ? | שיעור מוסר | הרב איתן אברהם שליט&quot;א',
+    publishedAt: '2026-10-29T08:01:25+00:00',
+    thumbnail: 'https://img.youtube.com/vi/_6PmfDhsn74/hqdefault.jpg',
+    durationSeconds: 2981,
+    format: 'full',
+    playlistIds: ['PL_full'],
+  },
+  {
+    id: 'B5_hWUv7QIc',
+    title: 'חלה על סידר בשרי מותרת עם חלב ? | השיעור המרכזי | הרב איתן אברהם שליט&quot;א',
+    publishedAt: '2026-10-29T07:52:42+00:00',
+    thumbnail: 'https://img.youtube.com/vi/B5_hWUv7QIc/hqdefault.jpg',
+    durationSeconds: 3118,
+    format: 'full',
+    playlistIds: ['PL_full'],
+  },
+  ],
+} satisfies YouTubeSync
 
 /**
  * Hero background photos. Empty on purpose: the hero falls back to the

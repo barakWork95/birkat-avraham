@@ -302,6 +302,10 @@ export const SINGLETONS: Record<string, SingletonConfig> = {
     label: 'כותרות באתר',
     seedKey: 'sectionTexts',
   },
+  youtube: {
+    label: 'סנכרון יוטיוב',
+    seedKey: 'youtubeSyncData',
+  },
 }
 
 export const SINGLETON_KEYS = Object.keys(SINGLETONS)

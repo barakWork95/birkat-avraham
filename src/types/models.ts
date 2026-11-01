@@ -117,6 +117,50 @@ export interface Shiur extends Entity {
   image?: string
 }
 
+/** How a synced video is presented: a full-length shiur or a vertical Short. */
+export type VideoFormat = 'full' | 'short'
+
+/** One video mirrored from the rav's YouTube channel. */
+export interface SyncedVideo {
+  /** YouTube's 11-character video id. */
+  id: string
+  title: string
+  /** ISO-8601 publication timestamp, newest-first ordering key. */
+  publishedAt: string
+  /** Best still YouTube offers for this video. */
+  thumbnail: string
+  durationSeconds: number
+  format: VideoFormat
+  /** Playlists the video belongs to, used to resolve its topic. */
+  playlistIds: string[]
+}
+
+/** A playlist on the channel, and how the site presents it. */
+export interface SyncedPlaylist {
+  id: string
+  /** Playlist name as it is on YouTube. */
+  title: string
+  /**
+   * Topic this playlist maps to in the filter tabs. Empty string = hidden,
+   * for playlists that describe a format ("שיעורים קצרים") rather than a topic.
+   * Unset = fall back to the playlist's own title.
+   */
+  category?: string
+}
+
+/** The `youtube` singleton: everything the public section reads. */
+export interface YouTubeSync {
+  channelId?: string
+  /** Channel handle, for the subscribe link. */
+  handle?: string
+  videos?: SyncedVideo[]
+  playlists?: SyncedPlaylist[]
+  /** ISO timestamp of the last successful sync. */
+  syncedAt?: string
+  /** Message from the last failed sync; cleared on success. */
+  lastError?: string
+}
+
 export interface Notice extends Entity {
   /** Short title — used as the image alt text and in the admin list. */
   title: string
