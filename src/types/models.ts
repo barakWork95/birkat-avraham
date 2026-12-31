@@ -237,4 +237,9 @@ export interface Zmanim {
   candleLighting: string
   havdalah: string
   dafYomi: string
+  /** Candle lighting / havdalah when they fall today; empty otherwise, or if the live fetch failed. */
+  candlesToday?: string
+  havdalahToday?: string
+  yomTovToday?: boolean
+  yomTovTomorrow?: boolean
 }

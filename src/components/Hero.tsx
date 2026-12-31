@@ -3,6 +3,7 @@ import { HeartIcon, BookIcon, StarIcon, HandsIcon, ChevronLeft } from './ui/Icon
 import { useInfo } from '../hooks/useInfo'
 import { useSectionText } from '../hooks/useSectionText'
 import { useHeroImages } from '../hooks/useHeroImages'
+import NextTefila from './NextTefila'
 
 const PILLARS = [
   { icon: BookIcon, title: 'כולל אברכים', desc: 'תלמידי חכמים העמלים בתורה' },
@@ -119,6 +120,7 @@ export default function Hero({ onDonate }: HeroProps) {
     <>
       <section id="hero" className="relative isolate overflow-hidden bg-ink text-white">
         <Backdrop images={images} />
+        <NextTefila />
 
         {/* Portrait. The file is cropped to just above the hat, so anchoring it
             to the top frames the face at every width. */}
