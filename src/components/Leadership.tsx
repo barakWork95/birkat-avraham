@@ -7,7 +7,7 @@ import { useSectionText } from '../hooks/useSectionText'
 
 /**
  * Leadership — the "אודות" section: the featured leader (ראש המוסדות) with the
- * rav's bio in a wide card, then the rest of the staff grid.
+ * rav's photo and bio in a wide card, then the rest of the staff grid.
  *
  * The bio is the section's `body` text (edited with the headings in
  * /admin/sections); blank lines split it into paragraphs.
@@ -43,29 +43,40 @@ export default function Leadership() {
 
         {/* Featured leader + bio */}
         {(featured || paragraphs.length > 0) && (
-          <article className="card mx-auto mb-6 max-w-4xl p-7 ring-2 ring-gold/30 sm:p-9">
-            {featured && (
-              <div className="flex flex-col items-center gap-6 text-center sm:flex-row sm:text-right">
-                <Avatar name={featured.name} src={featured.img} size="h-28 w-28" featured />
-                <div>
-                  <span className="eyebrow">{featured.title}</span>
-                  <h3 className="font-heading text-2xl font-bold text-ink">{featured.name}</h3>
-                  {featured.desc && <p className="mt-2 text-ink-muted">{featured.desc}</p>}
+          <article className="card mx-auto mb-6 max-w-5xl overflow-hidden ring-2 ring-gold/30 lg:grid lg:grid-cols-[1fr_22rem]">
+            {/* Beside the bio on desktop (left, in RTL), above it on smaller screens. */}
+            <img
+              src="/rav/about.webp"
+              alt={featured?.name || 'ראש המוסדות'}
+              width={900}
+              height={994}
+              loading="lazy"
+              className="h-72 w-full object-cover object-[50%_10%] sm:h-96 lg:order-last lg:h-full"
+            />
+            <div className="p-7 sm:p-9">
+              {featured && (
+                <div className="flex flex-col items-center gap-6 text-center sm:flex-row sm:text-right">
+                  <Avatar name={featured.name} src={featured.img} size="h-28 w-28" featured />
+                  <div>
+                    <span className="eyebrow">{featured.title}</span>
+                    <h3 className="font-heading text-2xl font-bold text-ink">{featured.name}</h3>
+                    {featured.desc && <p className="mt-2 text-ink-muted">{featured.desc}</p>}
+                  </div>
                 </div>
-              </div>
-            )}
-            {paragraphs.length > 0 && (
-              // Justified only from sm up — on a phone's narrow column it opens rivers.
-              <div
-                className={`space-y-4 text-[1.05rem] leading-loose text-ink-soft sm:text-justify ${
-                  featured ? 'mt-7 border-t border-gold/15 pt-7' : ''
-                }`}
-              >
-                {paragraphs.map((p, i) => (
-                  <p key={i}>{p}</p>
-                ))}
-              </div>
-            )}
+              )}
+              {paragraphs.length > 0 && (
+                // Justified only from sm up — on a phone's narrow column it opens rivers.
+                <div
+                  className={`space-y-4 text-[1.05rem] leading-loose text-ink-soft sm:text-justify ${
+                    featured ? 'mt-7 border-t border-gold/15 pt-7' : ''
+                  }`}
+                >
+                  {paragraphs.map((p, i) => (
+                    <p key={i}>{p}</p>
+                  ))}
+                </div>
+              )}
+            </div>
           </article>
         )}
 

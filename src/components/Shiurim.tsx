@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import Carousel from './ui/Carousel'
 import SectionTitle from './ui/SectionTitle'
 import VideoModal from './VideoModal'
-import { ChevronLeft, ChevronRight, PlayIcon, WhatsAppIcon, YouTubeIcon } from './ui/Icons'
+import { PlayIcon, WhatsAppIcon, YouTubeIcon } from './ui/Icons'
 
 import { useCollection } from '../hooks/useCollection'
 import { useSectionText } from '../hooks/useSectionText'
@@ -80,7 +81,9 @@ const PlayBadge = ({ size = 'h-14 w-14' }: { size?: string }) => (
  * Everything here comes from the `youtube` singleton that a sync writes (see
  * services/youtube), layered with the gabbai's own curated entries, so the
  * public page never calls the YouTube API. Four tiers: the newest shiur as a
- * hero, a Shorts strip, the topic-filtered grid, and a subscribe banner.
+ * hero, a Shorts strip, the topic-filtered shiurim, and a subscribe banner.
+ * The two long lists are carousels, so the section keeps its height however
+ * many videos the channel has.
  *
  * Like the notice board, the whole section hides itself while empty.
  */
@@ -104,15 +107,6 @@ export default function Shiurim() {
 
   const featured = fullLength[0]
   const rest = useMemo(() => fullLength.slice(1), [fullLength])
-
-  // Desktop arrows for the Shorts strip; touch devices just swipe it.
-  const strip = useRef<HTMLUListElement>(null)
-  const scrollStrip = (dir: 1 | -1) => {
-    const el = strip.current
-    if (!el) return
-    // RTL scrollLeft runs negative, so "next" is simply the inline direction.
-    el.scrollBy({ left: dir * Math.max(el.clientWidth * 0.8, 200), behavior: 'smooth' })
-  }
 
   const categories = useMemo(() => {
     const used = categoriesOf(rest)
@@ -182,33 +176,15 @@ export default function Shiurim() {
 
         {/* ── Shorts: a horizontal strip of 9:16 tiles ─────────────── */}
         {shorts.length > 0 && (
-          <div className="mb-12">
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <h3 className="font-heading text-lg font-bold text-ink sm:text-xl">
-                פניני הלכה ומסר בדקה
-              </h3>
-              <div className="hidden gap-2 sm:flex">
-                <button
-                  onClick={() => scrollStrip(-1)}
-                  aria-label="הקודם"
-                  className="grid h-9 w-9 place-items-center rounded-full bg-white text-ink shadow-card ring-1 ring-ink/10 transition hover:text-gold"
-                >
-                  <ChevronRight className="h-5 w-5" />
-                </button>
-                <button
-                  onClick={() => scrollStrip(1)}
-                  aria-label="הבא"
-                  className="grid h-9 w-9 place-items-center rounded-full bg-white text-ink shadow-card ring-1 ring-ink/10 transition hover:text-gold"
-                >
-                  <ChevronLeft className="h-5 w-5" />
-                </button>
-              </div>
-            </div>
-            {/* Scroll-snap strip; the negative margin lets it bleed to the
-                screen edge on a phone while the page keeps its gutter. */}
-            <ul
-              ref={strip}
-              className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-3 sm:-mx-8 sm:px-8 [scrollbar-width:thin]"
+          <div className="mb-10">
+            <Carousel
+              label="פניני הלכה ומסר בדקה"
+              header={
+                <h3 className="font-heading text-lg font-bold text-ink sm:text-xl">
+                  פניני הלכה ומסר בדקה
+                </h3>
+              }
+              listClassName="flex gap-3"
             >
               {shorts.map((video) => (
                 <li key={video.id} className="w-[46%] shrink-0 snap-start sm:w-56 lg:w-48">
@@ -227,63 +203,71 @@ export default function Shiurim() {
                   </button>
                 </li>
               ))}
-            </ul>
+            </Carousel>
           </div>
         )}
 
-        {/* ── Topic filter + grid ──────────────────────────────────── */}
-        {categories.length > 0 && (
-          <div className="mb-8 flex flex-wrap justify-center gap-2">
-            {categories.map((c) => (
-              <button
-                key={c}
-                onClick={() => setFilter(c)}
-                className={`rounded-full px-4 py-2 text-sm font-medium transition-all ${
-                  filter === c
-                    ? 'bg-gold text-white shadow-gold'
-                    : 'bg-white text-ink/70 ring-1 ring-ink/10 hover:text-gold'
-                }`}
-              >
-                {c}
-              </button>
-            ))}
-          </div>
-        )}
-
+        {/* ── Topic filter + shiurim: two rows, scrolled sideways ──── */}
         {shown.length > 0 && (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <Carousel
+            label="כל השיעורים"
+            resetKey={filter}
+            header={
+              categories.length > 0 && (
+                // One swipeable line on a phone; wraps where there is room.
+                <div className="-mx-5 -my-3 flex gap-2 overflow-x-auto px-5 py-4 [scrollbar-width:none] sm:m-0 sm:flex-wrap sm:overflow-visible sm:p-0 [&::-webkit-scrollbar]:hidden">
+                  {categories.map((c) => (
+                    <button
+                      key={c}
+                      onClick={() => setFilter(c)}
+                      aria-pressed={filter === c}
+                      className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-all ${
+                        filter === c
+                          ? 'bg-gold text-white shadow-gold'
+                          : 'bg-white text-ink/70 ring-1 ring-ink/10 hover:text-gold'
+                      }`}
+                    >
+                      {c}
+                    </button>
+                  ))}
+                </div>
+              )
+            }
+            listClassName={`grid grid-flow-col gap-4 auto-cols-[78%] sm:auto-cols-[calc((100%-1rem)/2)] lg:auto-cols-[calc((100%-2rem)/3)] ${
+              // A short list reads better as one row than as stacked pairs.
+              shown.length > 3 ? 'grid-rows-2' : 'grid-rows-1'
+            }`}
+          >
             {shown.map((video) => (
-              <button
-                key={video.id}
-                onClick={() => setPlaying(video)}
-                className="card group overflow-hidden p-0 text-right transition-all hover:-translate-y-1 hover:shadow-card-hover"
-              >
-                <div className="relative aspect-video w-full overflow-hidden bg-ink">
-                  <Poster video={video} />
-                  <PlayBadge />
-                </div>
-                <div className="flex flex-col gap-1 p-4">
-                  <h3 className="line-clamp-2 font-semibold leading-snug text-ink">{video.title}</h3>
-                  <p className="text-xs text-ink-muted">
-                    {[video.category, publishedLabel(video.publishedAt)].filter(Boolean).join(' · ')}
-                  </p>
-                </div>
-              </button>
+              <li key={video.id} className="snap-start">
+                <button
+                  onClick={() => setPlaying(video)}
+                  className="card group flex h-full w-full flex-col overflow-hidden p-0 text-right transition-all hover:-translate-y-1 hover:shadow-card-hover"
+                >
+                  <div className="relative aspect-video w-full overflow-hidden bg-ink">
+                    <Poster video={video} />
+                    <PlayBadge />
+                  </div>
+                  <div className="flex flex-col gap-1 p-4">
+                    <h3 className="line-clamp-2 font-semibold leading-snug text-ink">{video.title}</h3>
+                    <p className="text-xs text-ink-muted">
+                      {[video.category, publishedLabel(video.publishedAt)].filter(Boolean).join(' · ')}
+                    </p>
+                  </div>
+                </button>
+              </li>
             ))}
-          </div>
+          </Carousel>
         )}
 
         {/* ── Subscribe ────────────────────────────────────────────── */}
-        <div className="mt-12 overflow-hidden rounded-3xl bg-ink px-6 py-8 text-center shadow-card-hover sm:px-10">
-          <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 sm:flex-row sm:text-right">
-            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-l from-gold to-gold-light text-white shadow-gold">
-              <YouTubeIcon className="h-7 w-7" />
-            </span>
-            <div className="flex-1">
-              <h3 className="font-heading text-xl font-bold text-white sm:text-2xl">
+        <div className="mt-10 flex flex-col overflow-hidden rounded-3xl bg-ink shadow-card-hover sm:grid sm:grid-cols-[1fr_16rem] lg:grid-cols-[1fr_22rem]">
+          <div className="flex flex-col items-center justify-center gap-5 px-6 pb-8 pt-2 text-center sm:items-start sm:py-10 sm:ps-10 sm:text-right">
+            <div>
+              <h3 className="font-heading text-xl font-bold text-white sm:text-2xl lg:text-3xl">
                 מתחזקים יחד בשיעורי מו״ר הרב
               </h3>
-              <p className="mt-1 text-sm leading-relaxed text-white/70">
+              <p className="mt-2 text-sm leading-relaxed text-white/70 sm:text-base">
                 הצטרפו למנויים בערוץ הרשמי וקבלו התראה על כל שיעור חדש שעולה.
               </p>
             </div>
@@ -296,6 +280,19 @@ export default function Shiurim() {
               <YouTubeIcon className="h-5 w-5" />
               הרשמה לערוץ
             </a>
+          </div>
+
+          {/* Last in RTL, i.e. on the left, so the rav looks towards the words. */}
+          <div className="relative order-first h-52 sm:order-last sm:h-full sm:min-h-[17rem]">
+            <img
+              src="/rav/teaching.webp"
+              alt="הרב איתן אברהם מוסר שיעור"
+              width={800}
+              height={841}
+              loading="lazy"
+              className="absolute inset-0 h-full w-full object-cover object-[50%_12%]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-ink to-transparent to-50% sm:bg-gradient-to-l sm:to-40%" />
           </div>
         </div>
       </div>

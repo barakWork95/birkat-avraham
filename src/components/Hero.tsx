@@ -11,15 +11,12 @@ const PILLARS = [
 ]
 
 /**
- * In the cut-out the rav's left sleeve and jacket run off the photo's left
- * edge (and a caption graphic bit a notch out of the jacket there), which
- * would show as a hard vertical cut. Fade that edge — but only below the
- * raised hand: the second layer keeps the top 52% (hat and hand) fully opaque,
- * and mask layers combine as a union by default. The right side is clear of
- * the frame, so it needs nothing.
+ * Dissolves the portrait photo into the backdrop: its bottom on a phone, where
+ * the copy follows underneath, and its left edge on desktop, where the copy
+ * stands beside it. The raised hand is close to that edge, so the fade is short.
  */
-const PORTRAIT_MASK =
-  'linear-gradient(to right, transparent, #000 16%), linear-gradient(#000 52%, transparent 52%)'
+const PORTRAIT_FADE =
+  '[mask-image:linear-gradient(to_top,transparent,#000_45%)] lg:[mask-image:linear-gradient(to_right,transparent,#000_16%)]'
 
 /** How long each background photo holds before the next fades in. */
 const SLIDE_MS = 7000
@@ -108,8 +105,8 @@ interface HeroProps {
 
 /**
  * Hero — the site's entrance: photos of the community behind a dark overlay,
- * the rav's portrait standing on the section's bottom edge, and the headline
- * with the two primary CTAs. Headline copy is editable in /admin/sections
+ * the rav's photo filling the right side (the top, on a phone), and the
+ * headline with the two primary CTAs. Headline copy is editable in /admin/sections
  * ("ראש העמוד"); photos come from useHeroImages. Below it, the mission line
  * and the three institutional pillars.
  */
@@ -123,9 +120,19 @@ export default function Hero({ onDonate }: HeroProps) {
       <section id="hero" className="relative isolate overflow-hidden bg-ink text-white">
         <Backdrop images={images} />
 
-        <div className="section grid items-end lg:min-h-[36rem] lg:grid-cols-2 lg:gap-10">
-          {/* Copy */}
-          <div className="pt-14 pb-8 text-center sm:pt-20 lg:self-center lg:py-24 lg:text-start">
+        {/* Portrait. The file is cropped to just above the hat, so anchoring it
+            to the top frames the face at every width. */}
+        <img
+          src="/rav/hero.webp"
+          alt={info.ravName || 'ראש המוסדות'}
+          width={1086}
+          height={1118}
+          className={`animate-fade-in h-[18rem] w-full object-cover object-top sm:h-[28rem] lg:absolute lg:inset-y-0 lg:right-0 lg:h-full lg:w-1/2 lg:object-left-top ${PORTRAIT_FADE}`}
+        />
+
+        <div className="section relative -mt-16 grid lg:mt-0 lg:min-h-[38rem] lg:grid-cols-2 lg:gap-10">
+          {/* Copy — the left column, beside the portrait */}
+          <div className="pb-12 text-center lg:col-start-2 lg:self-center lg:py-24 lg:text-start">
             {text.eyebrow && (
               <span className="animate-fade-in inline-flex items-center gap-2 rounded-full border border-gold-light/35 bg-white/5 px-4 py-1.5 text-sm font-medium text-gold-light backdrop-blur">
                 <span className="pulse-dot inline-block h-2 w-2 rounded-full bg-gold-light text-gold-light" />
@@ -172,25 +179,10 @@ export default function Hero({ onDonate }: HeroProps) {
               </a>
             </div>
           </div>
-
-          {/* Portrait — first in the grid on desktop, i.e. the right side in RTL.
-              Its cut-off torso sits flush on the section's bottom edge. */}
-          <div className="relative flex justify-center lg:order-first">
-            <div className="pointer-events-none absolute inset-x-8 bottom-0 top-1/4 rounded-full bg-gold/25 blur-3xl" />
-            <img
-              src="/rabbi-eitan.png"
-              alt={info.ravName || 'ראש המוסדות'}
-              width={533}
-              height={546}
-              // Nearly square, so cap the width too: at full height it would be wider than its column.
-              className="animate-fade-in relative h-[19rem] w-auto max-w-full object-contain object-bottom drop-shadow-[0_18px_40px_rgba(0,0,0,0.55)] sm:h-[24rem] lg:h-[31rem]"
-              style={{ maskImage: PORTRAIT_MASK, WebkitMaskImage: PORTRAIT_MASK }}
-            />
-          </div>
         </div>
 
         {/* Gold base rule */}
-        <div className="h-1 bg-gradient-to-l from-gold via-gold-light to-gold" />
+        <div className="relative h-1 bg-gradient-to-l from-gold via-gold-light to-gold" />
       </section>
 
       {/* Mission + pillars */}
