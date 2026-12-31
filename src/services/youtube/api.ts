@@ -5,8 +5,8 @@
  * cost one quota unit per call, while `search` costs a hundred — at this size a
  * full sync is a handful of units against a 10,000/day allowance.
  *
- * The admin's requests go out from the browser (the API sends CORS headers), so
- * the key is public and must be HTTP-referrer restricted in the Google Cloud console.
+ * Requests go out from the browser (the API sends CORS headers), so the key is
+ * public and must be HTTP-referrer restricted in the Google Cloud console.
  */
 import type { FetchJson, PlaylistItemsResponse, PlaylistsResponse, VideosResponse } from './types'
 
@@ -19,12 +19,9 @@ export const PAGE_SIZE = 50
 export const uploadsPlaylistId = (channelId: string): string =>
   channelId.startsWith('UC') ? `UU${channelId.slice(2)}` : channelId
 
-/**
- * A JSON fetcher with fixed request options (the server sync needs a header).
- * Reads the API's own error message so a bad key says so, in the admin.
- */
-export const fetchJsonWith = (init?: RequestInit): FetchJson => async (url) => {
-  const res = await fetch(url, init)
+/** Reads the API's own error message so a bad key says so, in the admin. */
+export const defaultFetchJson: FetchJson = async (url) => {
+  const res = await fetch(url)
   const body = await res.json().catch(() => null)
   if (!res.ok) {
     const message =
@@ -33,8 +30,6 @@ export const fetchJsonWith = (init?: RequestInit): FetchJson => async (url) => {
   }
   return body
 }
-
-export const defaultFetchJson: FetchJson = fetchJsonWith()
 
 const buildUrl = (path: string, params: Record<string, string | number>): string => {
   const query = new URLSearchParams(

@@ -79,15 +79,3 @@ add `birkat-avraham.com` (and `www.birkat-avraham.com`).
 - The built bundle (served publicly) contains the Firebase web config and the Nedarim
   ApiValid — both are client-side values by design, so this is expected and safe.
 - `.env` stays local/gitignored; the values get baked into `dist/` at build time.
-
-## YouTube auto-sync (Cloud Function)
-
-`functions/` holds one scheduled function, `syncYouTube`: once an hour it mirrors the rav's
-channel into `singletons/youtube`, exactly like the button in `/admin/youtube`.
-
-- **Deploy:** `npm run deploy:functions` (needed only when `functions/` or
-  `src/services/youtube/` changes; `npm run deploy` stays hosting-only).
-  The first deploy also enables the Google Cloud APIs it needs and asks about them.
-- **Key:** taken from `VITE_YOUTUBE_API_KEY` in `.env` at build time, same as the site.
-- **First time on a machine:** `npm install --prefix functions`.
-- **Check it:** `/admin/youtube` shows the last sync time and the last error, if any.
