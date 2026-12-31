@@ -3,6 +3,7 @@ import SectionTitle from './ui/SectionTitle'
 import { PinIcon, PhoneIcon, WhatsAppIcon, MailIcon } from './ui/Icons'
 import { useInfo } from '../hooks/useInfo'
 import { useSectionText } from '../hooks/useSectionText'
+import { wazeUrl } from '../lib/maps'
 
 /**
  * Location — address, published contact numbers, WhatsApp shiurim group,
@@ -13,7 +14,6 @@ export default function Location() {
   const text = useSectionText('location')
   const info = useInfo()
   const q = encodeURIComponent(info.mapQuery || '')
-  const wazeUrl = `https://waze.com/ul?q=${q}`
   const mapEmbed = `https://www.google.com/maps?q=${q}&output=embed`
 
   const Row = ({
@@ -77,7 +77,7 @@ export default function Location() {
 
             <div className="mt-1 flex flex-col gap-2 sm:flex-row">
               <a
-                href={wazeUrl}
+                href={wazeUrl(info.mapQuery || '')}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-primary flex-1"

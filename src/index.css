@@ -19,6 +19,8 @@
   body {
     @apply bg-cream text-ink font-body antialiased;
     text-rendering: optimizeLegibility;
+    /* The page runs edge to edge (viewport-fit=cover): clear the notch when a phone is on its side. */
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   }
 
   h1,

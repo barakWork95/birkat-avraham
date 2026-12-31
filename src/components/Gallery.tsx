@@ -8,7 +8,15 @@ import { useSectionText } from '../hooks/useSectionText'
 import { youTubeEmbedUrl, youTubePosterHandlers, youTubeThumbnail } from '../lib/youtube'
 import { isFileVideo } from '../lib/video'
 
-const CATEGORIES = ['הכל', 'שיעורים', 'כולל', 'חסד', 'אירועים', 'נוער']
+const ALL = 'הכל'
+const CATEGORIES = ['שיעורים', 'כולל', 'חסד', 'אירועים', 'נוער']
+
+/**
+ * Tiles shown before "הצג עוד": two rows at every width, i.e. six on phones and
+ * tablets and eight on desktop's four columns.
+ */
+const PREVIEW = 6
+const PREVIEW_DESKTOP = 8
 
 /**
  * The tile's preview image, by item type:
@@ -65,18 +73,31 @@ function VideoPlayer({ url, title, poster }: { url: string; title: string; poste
 export default function Gallery() {
   const text = useSectionText('gallery')
   const { items: galleryData, loading } = useCollection<GalleryItem>('gallery')
-  const [filter, setFilter] = useState('הכל')
+  const [filter, setFilter] = useState(ALL)
+  const [expanded, setExpanded] = useState(false)
   const [lightbox, setLightbox] = useState<number | null>(null) // index within `items`
   const [albumPage, setAlbumPage] = useState(0) // index within the open album's media
 
-  const items = useMemo(
-    () => (filter === 'הכל' ? galleryData : galleryData.filter((g) => g.category === filter)),
-    [filter, galleryData],
+  // Photos and albums lead; videos follow, having a section of their own above.
+  const items = useMemo(() => {
+    const matching =
+      filter === ALL ? galleryData : galleryData.filter((g) => g.category === filter)
+    return [
+      ...matching.filter((g) => g.type !== 'video'),
+      ...matching.filter((g) => g.type === 'video'),
+    ]
+  }, [filter, galleryData])
+
+  // Only topics that have something in them.
+  const categories = useMemo(
+    () => [ALL, ...CATEGORIES.filter((c) => galleryData.some((g) => g.category === c))],
+    [galleryData],
   )
 
-  // reset lightbox if the filter removes the open item
+  // a new filter starts collapsed, with no item open
   useEffect(() => {
     setLightbox(null)
+    setExpanded(false)
   }, [filter])
 
   // start each opened item at its first album page
@@ -123,7 +144,7 @@ export default function Gallery() {
 
         {/* Filters */}
         <div className="mb-8 flex flex-wrap justify-center gap-2">
-          {CATEGORIES.map((c) => (
+          {categories.map((c) => (
             <button
               key={c}
               onClick={() => setFilter(c)}
@@ -168,7 +189,9 @@ export default function Gallery() {
             <button
               key={g.id}
               onClick={() => setLightbox(i)}
-              className="group relative aspect-square overflow-hidden rounded-2xl shadow-card ring-1 ring-ink/5 transition-all hover:shadow-card-hover"
+              className={`group relative aspect-square overflow-hidden rounded-2xl shadow-card ring-1 ring-ink/5 transition-all hover:shadow-card-hover ${
+                expanded || i < PREVIEW ? '' : i < PREVIEW_DESKTOP ? 'hidden lg:block' : 'hidden'
+              }`}
               style={{ background: g.gradient }}
             >
               {/* Stacked-cards hint for albums */}
@@ -217,6 +240,14 @@ export default function Gallery() {
             )
           })}
         </div>
+        )}
+
+        {!expanded && items.length > PREVIEW && (
+          <div className={`mt-8 text-center ${items.length > PREVIEW_DESKTOP ? '' : 'lg:hidden'}`}>
+            <button onClick={() => setExpanded(true)} className="btn-outline">
+              הצגת כל {items.length} הפריטים
+            </button>
+          </div>
         )}
       </div>
 

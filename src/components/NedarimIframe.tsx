@@ -25,6 +25,18 @@ const NedarimIframe = forwardRef<HTMLIFrameElement>(function NedarimIframe(_prop
     return () => window.removeEventListener('message', onMessage)
   }, [ref])
 
+  // On a phone the frame loads inside the form's hidden second step, where it
+  // has no size to report — so ask again whenever it comes into view.
+  useEffect(() => {
+    const el = elOf()
+    if (!el) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) requestHeight()
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [ref])
+
   // The iframe reports its height only when asked — request it once it loads
   // (and again shortly after, since the card fields render asynchronously).
   const requestHeight = () => {

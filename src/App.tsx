@@ -12,7 +12,7 @@ import Gallery from './components/Gallery'
 import Events from './components/Events'
 import Location from './components/Location'
 import Footer from './components/Footer'
-import { HeartIcon } from './components/ui/Icons'
+import BottomBar from './components/BottomBar'
 import { provider } from './services/dataProvider'
 
 /** A branded splash shown until the above-the-fold institution info is loaded. */
@@ -62,7 +62,7 @@ export default function App() {
   if (!ready) return <BootSplash />
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen pb-[calc(3.75rem+env(safe-area-inset-bottom))] sm:pb-0">
       <TopBar />
       <Navbar onDonate={scrollToDonate} />
 
@@ -81,15 +81,7 @@ export default function App() {
 
       <Footer onDonate={scrollToDonate} />
 
-      {/* Floating donate button (mobile-friendly) */}
-      <button
-        onClick={scrollToDonate}
-        className="btn-primary fixed bottom-5 left-5 z-30 !px-5 shadow-card-hover sm:hidden"
-        aria-label="לתרומה"
-      >
-        <HeartIcon className="h-5 w-5" />
-        תרומה
-      </button>
+      <BottomBar onDonate={scrollToDonate} />
     </div>
   )
 }

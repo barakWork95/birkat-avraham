@@ -63,8 +63,8 @@ const DonationSection = forwardRef<HTMLElement>(function DonationSection(_props,
 
             {/* Off-widget ways to give: bank transfer, PushCoins, and the QR to the
                 site. From sm up, bank and QR share a row and PushCoins spans the
-                full width under them (it needs the width for its text). On a
-                phone they go bank → PushCoins → QR, the QR being least useful there. */}
+                full width under them (it needs the width for its text). A phone
+                gets no QR: it can't scan its own screen. */}
             <div className="order-3 mx-auto grid w-full max-w-3xl gap-4 sm:grid-cols-[1fr_auto] lg:max-w-none">
               <BankTransferCard bank={bank} />
 
@@ -104,8 +104,8 @@ const DonationSection = forwardRef<HTMLElement>(function DonationSection(_props,
                   the fallback. */}
               <div
                 // Explicitly into row 1 beside the bank card: it comes after PushCoins
-                // in the DOM (for the phone order), so auto-placement would push it down.
-                className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-gold/25 bg-cream px-6 py-5 text-center sm:col-start-2 sm:row-start-1 lg:max-xl:px-4"
+                // in the DOM, so auto-placement would push it down.
+                className="hidden flex-col items-center justify-center gap-2 rounded-2xl border border-gold/25 bg-cream px-6 py-5 text-center sm:col-start-2 sm:flex sm:row-start-1 lg:max-xl:px-4"
               >
                 <picture>
                   <source srcSet="/qr-code.svg" type="image/svg+xml" />

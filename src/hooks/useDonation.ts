@@ -60,9 +60,18 @@ export function useDonation({ onDonate = handleNedarimDonation, iframeRef }: Use
 
   const effectiveAmount = custom ? Number(custom) : amount
 
+  const amountError = (): FormErrors =>
+    !effectiveAmount || effectiveAmount < 1 ? { amount: 'נא לבחור סכום תרומה' } : {}
+
+  /** Checks the amount alone — the gate between the phone form's two steps. */
+  const validateAmount = (): boolean => {
+    const e = amountError()
+    setErrors(e)
+    return !e.amount
+  }
+
   const validate = (): boolean => {
-    const e: FormErrors = {}
-    if (!effectiveAmount || effectiveAmount < 1) e.amount = 'נא לבחור סכום תרומה'
+    const e = amountError()
     if (!fullName.trim()) e.fullName = 'נא להזין שם'
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) e.email = 'כתובת אימייל אינה תקינה'
     setErrors(e)
@@ -128,6 +137,7 @@ export function useDonation({ onDonate = handleNedarimDonation, iframeRef }: Use
     errors,
     lastResult,
     summary,
+    validateAmount,
     submit,
     reset,
   }
