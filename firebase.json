@@ -10,6 +10,11 @@
       }
     ]
   },
+  "functions": {
+    "source": "functions",
+    "ignore": ["node_modules", ".git", "src", "*.log", "tsconfig.json", "vite.config.ts"],
+    "predeploy": ["npm run build:functions"]
+  },
   "firestore": { "rules": "firestore.rules" },
   "storage": { "rules": "storage.rules" }
 }

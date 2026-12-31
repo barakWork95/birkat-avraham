@@ -9,8 +9,10 @@
     "dev:local": "VITE_DATA_PROVIDER=local vite --port 5174 --strictPort",
     "build": "vite build",
     "build:staging": "vite build --mode staging",
+    "build:functions": "vite build --config functions/vite.config.ts",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "typecheck:functions": "tsc --noEmit -p functions",
     "test": "vitest run",
     "test:watch": "vitest",
     "seed": "tsx scripts/seedFirestore.mjs",
@@ -20,8 +22,9 @@
     "deploy": "npm run build && npx firebase-tools deploy --only hosting --project production",
     "deploy:all": "npm run build && npx firebase-tools deploy --project production",
     "deploy:rules": "npx firebase-tools deploy --only firestore:rules,storage --project production",
+    "deploy:functions": "npx firebase-tools deploy --only functions --project production",
     "deploy:preview": "npm run build && npx firebase-tools hosting:channel:deploy preview --project production --expires 7d",
-    "deploy:staging": "npm run build:staging && npx firebase-tools deploy --project staging"
+    "deploy:staging": "npm run build:staging && npx firebase-tools deploy --only hosting,firestore:rules,storage --project staging"
   },
   "homepage": "https://birkat-avraham.com",
   "dependencies": {

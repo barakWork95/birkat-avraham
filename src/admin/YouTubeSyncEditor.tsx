@@ -95,8 +95,8 @@ export default function YouTubeSyncEditor() {
     <div className="mx-auto max-w-2xl">
       <h1 className="mb-1 font-heading text-2xl font-bold">סנכרון יוטיוב</h1>
       <p className="mb-6 text-ink-muted">
-        הסרטונים בקטע ״שיעורי הרב״ נמשכים אוטומטית מהערוץ הרשמי. לחצו על הכפתור אחרי העלאת שיעור
-        חדש.
+        הסרטונים בקטע ״שיעורי הרב״ מתעדכנים לבד מהערוץ הרשמי, פעם בשעה. הכפתור מיועד למי שרוצה
+        לראות שיעור חדש באתר מיד.
       </p>
 
       {/* Sync */}
