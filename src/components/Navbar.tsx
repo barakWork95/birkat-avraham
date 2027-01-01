@@ -59,12 +59,12 @@ export default function Navbar({ onDonate }: NavbarProps) {
       href="#hero"
       className="flex items-center"
       onClick={() => setOpen(false)}
-      aria-label={`מוסדות ${institutionInfo.nameHe}`}
+      aria-label={`מוסדות ${institutionInfo.nameHe ?? 'ברכת אברהם'}`}
     >
       {/* Real logo — file lives at public/logo.png (BASE_URL keeps it correct under the GH Pages sub-path) */}
       <img
         src={`${import.meta.env.BASE_URL}logo.png`}
-        alt={`מוסדות ${institutionInfo.nameHe}`}
+        alt={`מוסדות ${institutionInfo.nameHe ?? 'ברכת אברהם'}`}
         className="h-12 w-auto sm:h-14"
       />
     </HomeLink>

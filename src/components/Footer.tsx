@@ -45,12 +45,12 @@ export default function Footer({ onDonate }: FooterProps) {
               ב
             </span>
             <div>
-              <p className="font-heading text-xl font-bold text-white">מוסדות {info.nameHe}</p>
+              <p className="font-heading text-xl font-bold text-white">מוסדות {info.nameHe ?? 'ברכת אברהם'}</p>
               <p className="text-sm text-white/60">{info.tagline}</p>
             </div>
           </div>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-white/60">
-            בית לתורה, לתפילה ולחסד בראשות {info.ravName}. אנו מזמינים אתכם להיות שותפים במפעל של קדושה.
+            בית לתורה, לתפילה ולחסד בראשות {info.ravName ?? 'הרב איתן אברהם שליט״א'}. אנו מזמינים אתכם להיות שותפים במפעל של קדושה.
           </p>
           <button onClick={onDonate} className="btn-primary mt-5 !py-2.5">
             <HeartIcon className="h-4 w-4" />
@@ -105,7 +105,7 @@ export default function Footer({ onDonate }: FooterProps) {
 
       <div className="border-t border-white/10">
         <div className="section flex flex-col items-center justify-between gap-2 py-5 text-center text-xs text-white/50 sm:flex-row sm:text-right">
-          <p>© {year} מוסדות {info.nameHe}. כל הזכויות שמורות.</p>
+          <p>© {year} מוסדות {info.nameHe ?? 'ברכת אברהם'}. כל הזכויות שמורות.</p>
           <p>מבנה כובשי החרמון 10, רחובות</p>
         </div>
       </div>
