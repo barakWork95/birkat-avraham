@@ -79,3 +79,16 @@ add `birkat-avraham.com` (and `www.birkat-avraham.com`).
 - The built bundle (served publicly) contains the Firebase web config and the Nedarim
   ApiValid — both are client-side values by design, so this is expected and safe.
 - `.env` stays local/gitignored; the values get baked into `dist/` at build time.
+
+## Shiur pages, Google and link previews
+
+`npm run build` (and so `npm run deploy`) writes a static page for the shiurim library
+(`/shiurim`), one per video (`/shiurim/<id>`), and `sitemap.xml`, from the videos published in
+Firestore. See `scripts/seoPlugin.ts`. The build stops if Firestore can't be read.
+
+- A video synced in `/admin/youtube` opens on the site at once. Its own WhatsApp preview and
+  its sitemap entry appear at the next `npm run deploy`.
+- The sync stores the whole channel in `singletons/youtubeArchive`; the home page keeps loading
+  only the 60 newest, from `singletons/youtube`.
+- After first going live: sync once in the admin, then deploy again so every video gets its page,
+  and submit `https://birkat-avraham.com/sitemap.xml` in Google Search Console.

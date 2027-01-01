@@ -133,6 +133,8 @@ export interface SyncedVideo {
   format: VideoFormat
   /** Playlists the video belongs to, used to resolve its topic. */
   playlistIds: string[]
+  /** YouTube's description; only the archive keeps it. */
+  description?: string
 }
 
 /** A playlist on the channel, and how the site presents it. */
@@ -159,6 +161,11 @@ export interface YouTubeSync {
   syncedAt?: string
   /** Message from the last failed sync; cleared on success. */
   lastError?: string
+}
+
+/** The `youtubeArchive` singleton: the whole channel, for the shiurim library. */
+export interface YouTubeArchive {
+  videos?: SyncedVideo[]
 }
 
 export interface Notice extends Entity {

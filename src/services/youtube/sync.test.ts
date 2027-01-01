@@ -138,7 +138,7 @@ describe('syncFromYouTube', () => {
       if (url.includes('/playlistItems')) {
         page += 1
         const items = Array.from({ length: 50 }, (_, i) => ({
-          contentDetails: { videoId: `p${page}i${i}`.padEnd(11, '0') },
+          contentDetails: { videoId: `p${page}i${i}`.padEnd(11, 'x') },
         }))
         return { items, nextPageToken: 'more' }
       }

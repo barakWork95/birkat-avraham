@@ -7,6 +7,8 @@ import {
   resolveShiurim,
   subscribeUrl,
   whatsappShare,
+  mergeArchive,
+  parseChapter,
 } from './youtubeVideos'
 import type { Shiur, SyncedPlaylist, SyncedVideo } from '../types/models'
 
@@ -184,5 +186,32 @@ describe('share and subscribe links', () => {
   it('adds the subscribe prompt, with or without a leading @', () => {
     expect(subscribeUrl('@channel')).toBe('https://www.youtube.com/@channel?sub_confirmation=1')
     expect(subscribeUrl('channel')).toBe('https://www.youtube.com/@channel?sub_confirmation=1')
+  })
+})
+
+describe('parseChapter', () => {
+  it('reads a timestamp at the start of a line', () => {
+    expect(parseChapter('36:24 פרשת ויחי')).toEqual({
+      time: '36:24',
+      seconds: 2184,
+      label: 'פרשת ויחי',
+    })
+    expect(parseChapter('1:02:30 - סיכום')).toMatchObject({ seconds: 3750, label: 'סיכום' })
+  })
+  it('leaves ordinary text alone', () => {
+    expect(parseChapter('בדקה 36:24 עוברים לפרשה')).toBeNull()
+    expect(parseChapter('')).toBeNull()
+  })
+})
+
+describe('mergeArchive', () => {
+  it('adds recent videos the archive lacks, without repeating the rest', () => {
+    const v = (id: string) => ({ id }) as SyncedVideo
+    expect(mergeArchive([v('new'), v('a')], [v('a'), v('b')]).map((x) => x.id)).toEqual([
+      'new',
+      'a',
+      'b',
+    ])
+    expect(mergeArchive([v('a')], undefined)).toHaveLength(1)
   })
 })

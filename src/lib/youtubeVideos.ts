@@ -44,6 +44,18 @@ export function formatDuration(seconds: number): string {
   return `${h ? `${h}:` : ''}${mm}:${String(s).padStart(2, '0')}`
 }
 
+/** A description line that opens with a timestamp: "1:02:30 topic". */
+export function parseChapter(line: string): { time: string; seconds: number; label: string } | null {
+  const m = line.match(/^(?:(\d{1,2}):)?(\d{1,2}):(\d{2})\s*[-–—]?\s+(\S.*)$/)
+  if (!m) return null
+  const [, h = '0', min, sec, label] = m
+  return {
+    time: line.slice(0, line.search(/[^\d:]/)),
+    seconds: Number(h) * 3600 + Number(min) * 60 + Number(sec),
+    label,
+  }
+}
+
 /** A video as the section renders it: synced data plus any curated overrides. */
 export interface ShiurVideo {
   id: string
@@ -54,6 +66,7 @@ export interface ShiurVideo {
   format: VideoFormat
   /** Resolved topic, from a curated entry or the video's playlists. */
   category?: string
+  description?: string
   /** True when it came from the curated list rather than the channel sync. */
   curated?: boolean
 }
@@ -103,6 +116,7 @@ export function resolveShiurim(
       durationSeconds: v.durationSeconds,
       format: v.format,
       category: override?.category?.trim() || categoryFromPlaylists(v.playlistIds, playlists),
+      ...(v.description ? { description: v.description } : {}),
       curated: Boolean(override),
     }
   })
@@ -129,6 +143,18 @@ export function resolveShiurim(
     }))
 
   return [...videos, ...extras].sort(newestFirst)
+}
+
+/**
+ * The whole channel: the archive, plus anything in the recent list it lacks.
+ * Both are written by the same sync, so this only matters when one write failed.
+ */
+export function mergeArchive(
+  recent: SyncedVideo[] = [],
+  archive: SyncedVideo[] = [],
+): SyncedVideo[] {
+  const known = new Set(archive.map((v) => v.id))
+  return [...recent.filter((v) => !known.has(v.id)), ...archive]
 }
 
 /** Topics present in the given videos, in order of first appearance. */

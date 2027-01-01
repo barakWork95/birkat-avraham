@@ -14,8 +14,25 @@ import { formatOf, parseDuration } from '../../lib/youtubeVideos'
 import type { SyncedPlaylist, SyncedVideo, YouTubeSync } from '../../types/models'
 import type { FetchJson, Thumbnails } from './types'
 
-/** How many recent uploads to mirror — enough for the hero, the Shorts strip and the grid. */
-export const MAX_VIDEOS = 60
+/** Most uploads to mirror. The channel has under 800; this keeps the archive inside Firestore's 1MB document limit. */
+export const MAX_VIDEOS = 1500
+
+/** How many of them the home page loads — enough for the hero, the Shorts strip and the grid. */
+export const RECENT_VIDEOS = 60
+
+/** Descriptions are for search and the shiur page; the long tail is links and hashtags. */
+const MAX_DESCRIPTION = 1500
+
+/** What the home page loads, and what only the library does. */
+export function splitForStorage(videos: SyncedVideo[]): {
+  recent: SyncedVideo[]
+  archive: SyncedVideo[]
+} {
+  return {
+    recent: videos.slice(0, RECENT_VIDEOS).map(({ description: _, ...video }) => video),
+    archive: videos,
+  }
+}
 
 /** Sharpest still that actually exists for a video; `maxres` is missing on older uploads. */
 export function bestThumbnail(thumbnails: Thumbnails | undefined, videoId: string): string {
@@ -41,10 +58,10 @@ export interface SyncConfig {
 }
 
 /**
- * Pull the channel's recent uploads, their durations, and its playlists.
+ * Pull the channel's uploads, their durations, and its playlists.
  *
  * Playlist membership drives each video's topic, so every playlist is walked;
- * at five playlists that is five quota units. A playlist that fails to load is
+ * in all a full sync is a few dozen quota units out of 10,000 a day. A playlist that fails to load is
  * skipped rather than failing the whole sync — a missing topic is recoverable,
  * losing every video is not.
  */
@@ -54,7 +71,7 @@ export async function syncFromYouTube(
 ): Promise<Pick<YouTubeSync, 'channelId' | 'handle' | 'videos' | 'playlists' | 'syncedAt'>> {
   const client = new YouTubeClient(config.apiKey, fetchJson)
 
-  // 1. Recent uploads, newest first (the uploads playlist is already in that order).
+  // 1. Uploads, newest first (the uploads playlist is already in that order).
   const uploadIds: string[] = []
   let pageToken: string | undefined
   do {
@@ -74,6 +91,7 @@ export async function syncFromYouTube(
     const page = await client.videos(ids)
     for (const item of page.items ?? []) {
       if (!item.id) continue
+      const description = item.snippet?.description?.trim().slice(0, MAX_DESCRIPTION)
       const durationSeconds = parseDuration(item.contentDetails?.duration)
       videos.push({
         id: item.id,
@@ -83,6 +101,7 @@ export async function syncFromYouTube(
         durationSeconds,
         format: formatOf(durationSeconds),
         playlistIds: [],
+        ...(description ? { description } : {}),
       })
     }
   }

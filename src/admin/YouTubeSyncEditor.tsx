@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { provider } from '../services/dataProvider'
-import { syncFromYouTube } from '../services/youtube/sync'
+import { splitForStorage, syncFromYouTube } from '../services/youtube/sync'
 import { isYouTubeConfigured, youtubeConfig } from '../services/youtube/config'
 import { SHORT_MAX_SECONDS } from '../lib/youtubeVideos'
-import type { SyncedPlaylist, YouTubeSync } from '../types/models'
+import type { SyncedPlaylist, YouTubeArchive, YouTubeSync } from '../types/models'
 
 const fieldCls =
   'w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-ink placeholder:text-ink-muted/60 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20'
@@ -30,6 +30,7 @@ function syncedLabel(iso?: string): string {
  */
 export default function YouTubeSyncEditor() {
   const [data, setData] = useState<YouTubeSync | null>(null)
+  const [archived, setArchived] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -37,6 +38,10 @@ export default function YouTubeSyncEditor() {
 
   useEffect(() => {
     provider.getSingleton('youtube').then((d) => setData((d || {}) as YouTubeSync))
+    provider
+      .getSingleton('youtubeArchive')
+      .then((d) => setArchived((d as YouTubeArchive).videos?.length ?? 0))
+      .catch(() => setArchived(0))
   }, [])
 
   if (!data) return <p className="text-ink-muted">טוען…</p>
@@ -61,8 +66,11 @@ export default function YouTubeSyncEditor() {
         handle: data.handle || youtubeConfig.handle,
         previousPlaylists: playlists,
       })
-      await persist({ ...data, ...fresh, lastError: '' })
-      setNote(`סונכרנו ${fresh.videos?.length ?? 0} סרטונים.`)
+      const { recent, archive } = splitForStorage(fresh.videos ?? [])
+      await persist({ ...data, ...fresh, videos: recent, lastError: '' })
+      await provider.setSingleton('youtubeArchive', { videos: archive })
+      setArchived(archive.length)
+      setNote(`סונכרנו ${archive.length} סרטונים.`)
     } catch (err) {
       // Keep the cached videos: the section stays up with the previous list.
       const message = (err as Error).message || 'הסנכרון נכשל'
@@ -120,9 +128,9 @@ export default function YouTubeSyncEditor() {
 
         <dl className="grid grid-cols-3 gap-3 text-center">
           {[
-            { label: 'סה״כ סרטונים', value: videos.length },
-            { label: 'שיעורים מלאים', value: videos.length - shorts },
-            { label: 'Shorts', value: shorts },
+            { label: 'בספריית השיעורים', value: archived ?? '…' },
+            { label: 'שיעורים בעמוד הבית', value: videos.length - shorts },
+            { label: 'Shorts בעמוד הבית', value: shorts },
           ].map((stat) => (
             <div key={stat.label} className="rounded-xl bg-cream px-3 py-3">
               <dd className="font-heading text-2xl font-bold text-gold-hover">{stat.value}</dd>

@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react'
 import { ClockIcon, HeartIcon, PinIcon, PlayIcon } from './ui/Icons'
+import HomeLink from './HomeLink'
 import { useInfo } from '../hooks/useInfo'
 import { useOptionalSections } from '../hooks/useOptionalSections'
 import { wazeUrl } from '../lib/maps'
 
 const ITEM =
   'flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold'
+
+const LINK = `${ITEM} text-ink-soft active:bg-gold/10`
 
 const Item = ({
   href,
@@ -17,16 +20,18 @@ const Item = ({
   external?: boolean
   icon: ReactNode
   label: string
-}) => (
-  <a
-    href={href}
-    {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-    className={`${ITEM} text-ink-soft active:bg-gold/10`}
-  >
-    {icon}
-    {label}
-  </a>
-)
+}) =>
+  external ? (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={LINK}>
+      {icon}
+      {label}
+    </a>
+  ) : (
+    <HomeLink href={href} className={LINK}>
+      {icon}
+      {label}
+    </HomeLink>
+  )
 
 /**
  * BottomBar — the phone's thumb-reach shortcuts: the four things people open

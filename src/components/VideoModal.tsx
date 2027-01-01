@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import { CloseIcon } from './ui/Icons'
 import { youTubeEmbedUrl } from '../lib/youtube'
 
@@ -13,11 +14,14 @@ export default function VideoModal({
   videoId,
   title,
   vertical = false,
+  pageHref,
   onClose,
 }: {
   videoId: string
   title: string
   vertical?: boolean
+  /** The video's own page on the site, when it has one. */
+  pageHref?: string
   onClose: () => void
 }) {
   useEffect(() => {
@@ -67,6 +71,13 @@ export default function VideoModal({
         <p className="mt-3 text-center font-heading text-base font-bold text-white sm:text-lg">
           {title}
         </p>
+        {pageHref && (
+          <p className="mt-2 text-center">
+            <Link to={pageHref} className="text-sm font-semibold text-gold-light hover:underline">
+              לעמוד השיעור ולשיתוף
+            </Link>
+          </p>
+        )}
       </div>
     </div>
   )

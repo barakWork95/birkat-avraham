@@ -1,6 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import TopBar from './components/TopBar'
-import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import DonationSection from './components/DonationSection'
 import Schedule from './components/Schedule'
@@ -11,8 +9,10 @@ import Leadership from './components/Leadership'
 import Gallery from './components/Gallery'
 import Events from './components/Events'
 import Location from './components/Location'
-import Footer from './components/Footer'
-import BottomBar from './components/BottomBar'
+import SiteLayout from './components/SiteLayout'
+import { useHashScroll } from './hooks/useHashScroll'
+import { useHead } from './hooks/useHead'
+import { HOME_META } from './lib/seo'
 import { provider } from './services/dataProvider'
 
 /** A branded splash shown until the above-the-fold institution info is loaded. */
@@ -59,29 +59,23 @@ export default function App() {
     donateRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [])
 
+  useHead(HOME_META)
+  useHashScroll(ready)
+
   if (!ready) return <BootSplash />
 
   return (
-    <div className="min-h-screen pb-[calc(3.75rem+env(safe-area-inset-bottom))] sm:pb-0">
-      <TopBar />
-      <Navbar onDonate={scrollToDonate} />
-
-      <main>
-        <Hero onDonate={scrollToDonate} />
-        <DonationSection ref={donateRef} />
-        <Schedule />
-        <Noticeboard />
-        <WeeklyBulletin />
-        <Shiurim />
-        <Leadership />
-        <Gallery />
-        <Events />
-        <Location />
-      </main>
-
-      <Footer onDonate={scrollToDonate} />
-
-      <BottomBar onDonate={scrollToDonate} />
-    </div>
+    <SiteLayout onDonate={scrollToDonate}>
+      <Hero onDonate={scrollToDonate} />
+      <DonationSection ref={donateRef} />
+      <Schedule />
+      <Noticeboard />
+      <WeeklyBulletin />
+      <Shiurim />
+      <Leadership />
+      <Gallery />
+      <Events />
+      <Location />
+    </SiteLayout>
   )
 }

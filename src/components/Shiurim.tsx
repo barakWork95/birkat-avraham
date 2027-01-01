@@ -1,19 +1,20 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import Carousel from './ui/Carousel'
 import SectionTitle from './ui/SectionTitle'
 import VideoModal from './VideoModal'
 import { PlayIcon, WhatsAppIcon, YouTubeIcon } from './ui/Icons'
 
+import ShiurCard, { PlayBadge, playLink, Poster, publishedLabel } from './shiurim/ShiurCard'
+import ShiurSearch from './shiurim/ShiurSearch'
 import { useCollection } from '../hooks/useCollection'
 import { useSectionText } from '../hooks/useSectionText'
 import { useYouTube } from '../hooks/useYouTube'
-import { youTubePosterHandlers } from '../lib/youtube'
+import { absoluteUrl, isUntitledLive, LIBRARY_PATH, shiurPath } from '../lib/seo'
 import {
   categoriesOf,
-  formatDuration,
   resolveShiurim,
   subscribeUrl,
-  watchUrl,
   whatsappShare,
   type ShiurVideo,
 } from '../lib/youtubeVideos'
@@ -24,56 +25,6 @@ const ALL = 'הכל'
 
 /** Longest Shorts strip worth rendering; the rest stay in the grid below. */
 const MAX_SHORTS = 12
-
-/** Hebrew month-and-year, e.g. "אוקטובר 2026". Empty for curated items with no timestamp. */
-function publishedLabel(iso: string): string {
-  if (!iso) return ''
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return ''
-  return date.toLocaleDateString('he-IL', { year: 'numeric', month: 'long' })
-}
-
-/** The poster for a tile, with YouTube's own frame as the fallback. */
-function Poster({ video, className = '' }: { video: ShiurVideo; className?: string }) {
-  // A curated cover is never swapped for YouTube's frame; a synced one may be.
-  const handlers = youTubePosterHandlers(watchUrl(video.id), Boolean(video.curated))
-  const duration = formatDuration(video.durationSeconds)
-  return (
-    <>
-      {video.thumbnail ? (
-        <img
-          src={video.thumbnail}
-          alt={video.title}
-          loading="lazy"
-          onLoad={handlers.onLoad}
-          onError={handlers.onError}
-          className={`absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${className}`}
-        />
-      ) : (
-        <span className="pointer-events-none absolute inset-0 grid place-items-center font-heading text-6xl text-white/10">
-          ב
-        </span>
-      )}
-      <span className="absolute inset-0 bg-ink/10 transition-colors group-hover:bg-ink/35" />
-      {duration && (
-        <span className="absolute bottom-2 left-2 rounded-md bg-ink/80 px-1.5 py-0.5 text-[11px] font-semibold text-white tabular-nums">
-          {duration}
-        </span>
-      )}
-    </>
-  )
-}
-
-/** The round play button that sits over every poster. */
-const PlayBadge = ({ size = 'h-14 w-14' }: { size?: string }) => (
-  <span className="absolute inset-0 grid place-items-center">
-    <span
-      className={`grid ${size} place-items-center rounded-full bg-white/90 text-ink shadow-lg transition-transform group-hover:scale-110`}
-    >
-      <PlayIcon className="h-6 w-6 translate-x-0.5" />
-    </span>
-  </span>
-)
 
 /**
  * Shiurim — the rav's video shiurim, mirroring his YouTube channel.
@@ -105,8 +56,9 @@ export default function Shiurim() {
     [videos],
   )
 
-  const featured = fullLength[0]
-  const rest = useMemo(() => fullLength.slice(1), [fullLength])
+  // A live broadcast nobody named makes a poor headline; it stays in the list below.
+  const featured = fullLength.find((v) => !isUntitledLive(v.title)) ?? fullLength[0]
+  const rest = useMemo(() => fullLength.filter((v) => v !== featured), [fullLength, featured])
 
   const categories = useMemo(() => {
     const used = categoriesOf(rest)
@@ -133,17 +85,19 @@ export default function Shiurim() {
       <div className="section">
         <SectionTitle eyebrow={text.eyebrow} title={text.title} subtitle={text.subtitle} />
 
+        <ShiurSearch />
+
         {/* ── Featured: the newest full-length shiur ───────────────── */}
         {featured && (
           <article className="card mb-12 overflow-hidden p-0 lg:grid lg:grid-cols-[1.4fr_1fr]">
-            <button
-              onClick={() => setPlaying(featured)}
+            <Link
+              {...playLink(featured, setPlaying)}
               aria-label={`צפייה בשיעור ${featured.title}`}
-              className="group relative aspect-video w-full overflow-hidden bg-ink"
+              className="group relative block aspect-video w-full overflow-hidden bg-ink"
             >
               <Poster video={featured} />
               <PlayBadge size="h-16 w-16" />
-            </button>
+            </Link>
 
             <div className="flex flex-col justify-center gap-3 p-6 text-right sm:p-8">
               <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-gradient-to-l from-gold to-gold-light px-3 py-1 text-xs font-bold text-white shadow-gold">
@@ -161,7 +115,7 @@ export default function Shiurim() {
                   צפייה בשיעור
                 </button>
                 <a
-                  href={whatsappShare(featured.title, watchUrl(featured.id))}
+                  href={whatsappShare(featured.title, absoluteUrl(shiurPath(featured.id)))}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-outline !py-2.5 text-sm"
@@ -188,8 +142,8 @@ export default function Shiurim() {
             >
               {shorts.map((video) => (
                 <li key={video.id} className="w-[46%] shrink-0 snap-start sm:w-56 lg:w-48">
-                  <button
-                    onClick={() => setPlaying(video)}
+                  <Link
+                    {...playLink(video, setPlaying)}
                     aria-label={`צפייה ב${video.title}`}
                     className="group relative block aspect-[9/16] w-full overflow-hidden rounded-2xl bg-ink shadow-card ring-1 ring-ink/5 transition-all hover:-translate-y-1 hover:shadow-card-hover"
                   >
@@ -200,7 +154,7 @@ export default function Shiurim() {
                         {video.title}
                       </span>
                     </span>
-                  </button>
+                  </Link>
                 </li>
               ))}
             </Carousel>
@@ -240,25 +194,17 @@ export default function Shiurim() {
           >
             {shown.map((video) => (
               <li key={video.id} className="snap-start">
-                <button
-                  onClick={() => setPlaying(video)}
-                  className="card group flex h-full w-full flex-col overflow-hidden p-0 text-right transition-all hover:-translate-y-1 hover:shadow-card-hover"
-                >
-                  <div className="relative aspect-video w-full overflow-hidden bg-ink">
-                    <Poster video={video} />
-                    <PlayBadge />
-                  </div>
-                  <div className="flex flex-col gap-1 p-4">
-                    <h3 className="line-clamp-2 font-semibold leading-snug text-ink">{video.title}</h3>
-                    <p className="text-xs text-ink-muted">
-                      {[video.category, publishedLabel(video.publishedAt)].filter(Boolean).join(' · ')}
-                    </p>
-                  </div>
-                </button>
+                <ShiurCard video={video} onPlay={setPlaying} />
               </li>
             ))}
           </Carousel>
         )}
+
+        <div className="mt-8 text-center">
+          <Link to={LIBRARY_PATH} className="btn-outline">
+            לכל שיעורי הרב
+          </Link>
+        </div>
 
         {/* ── Subscribe ────────────────────────────────────────────── */}
         <div className="mt-10 flex flex-col overflow-hidden rounded-3xl bg-ink shadow-card-hover sm:grid sm:grid-cols-[1fr_16rem] lg:grid-cols-[1fr_22rem]">
@@ -302,6 +248,7 @@ export default function Shiurim() {
           videoId={playing.id}
           title={playing.title}
           vertical={playing.format === 'short'}
+          pageHref={shiurPath(playing.id)}
           onClose={() => setPlaying(null)}
         />
       )}

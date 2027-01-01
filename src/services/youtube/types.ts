@@ -16,7 +16,12 @@ export interface PlaylistItemSnippet {
 export interface VideosResponse {
   items?: {
     id?: string
-    snippet?: { title?: string; publishedAt?: string; thumbnails?: Thumbnails }
+    snippet?: {
+      title?: string
+      publishedAt?: string
+      description?: string
+      thumbnails?: Thumbnails
+    }
     contentDetails?: { duration?: string }
   }[]
 }

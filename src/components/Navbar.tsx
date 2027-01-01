@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { MenuIcon, CloseIcon, HeartIcon } from './ui/Icons'
+import HomeLink from './HomeLink'
 import { useInfo } from '../hooks/useInfo'
 import { useOptionalSections, type OptionalSection } from '../hooks/useOptionalSections'
 import { useSectionText } from '../hooks/useSectionText'
@@ -54,7 +55,7 @@ export default function Navbar({ onDonate }: NavbarProps) {
   }, [open])
 
   const Brand = () => (
-    <a
+    <HomeLink
       href="#hero"
       className="flex items-center"
       onClick={() => setOpen(false)}
@@ -66,7 +67,7 @@ export default function Navbar({ onDonate }: NavbarProps) {
         alt={`מוסדות ${institutionInfo.nameHe}`}
         className="h-12 w-auto sm:h-14"
       />
-    </a>
+    </HomeLink>
   )
 
   return (
@@ -83,12 +84,12 @@ export default function Navbar({ onDonate }: NavbarProps) {
         <ul className="hidden items-center gap-1 lg:flex">
           {navLinks.map((l) => (
             <li key={l.href}>
-              <a
+              <HomeLink
                 href={l.href}
                 className="rounded-full px-4 py-2 text-[15px] font-medium text-ink/80 transition-colors hover:bg-gold/5 hover:text-gold"
               >
                 {l.label}
-              </a>
+              </HomeLink>
             </li>
           ))}
         </ul>
@@ -146,13 +147,13 @@ export default function Navbar({ onDonate }: NavbarProps) {
           <ul className="flex flex-col gap-1 p-5">
             {navLinks.map((l) => (
               <li key={l.href}>
-                <a
+                <HomeLink
                   href={l.href}
                   onClick={() => setOpen(false)}
                   className="block rounded-xl px-4 py-3 text-lg font-medium text-ink hover:bg-gold/5 hover:text-gold"
                 >
                   {l.label}
-                </a>
+                </HomeLink>
               </li>
             ))}
           </ul>

@@ -1,4 +1,5 @@
 import { PhoneIcon, WhatsAppIcon, PinIcon, HeartIcon, MailIcon } from './ui/Icons'
+import HomeLink from './HomeLink'
 import { useInfo } from '../hooks/useInfo'
 import { telHref } from '../lib/phone'
 import { useOptionalSections } from '../hooks/useOptionalSections'
@@ -63,9 +64,9 @@ export default function Footer({ onDonate }: FooterProps) {
           <ul className="space-y-2 text-sm">
             {links.map((l) => (
               <li key={l.href}>
-                <a href={l.href} className="text-white/70 transition-colors hover:text-gold-light">
+                <HomeLink href={l.href} className="text-white/70 transition-colors hover:text-gold-light">
                   {l.label}
-                </a>
+                </HomeLink>
               </li>
             ))}
           </ul>
